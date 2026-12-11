@@ -1,12 +1,362 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Iky Trading Companion</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iky Trading Companion</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#edf2fa;font-family:Arial,sans-serif}
+header{padding:22px;background:#111c2d;border-bottom:1px solid #29374b}
+header h1{margin:0;color:#e9b949;font-size:23px}
+header p{color:#91a0b5;font-size:13px}
+.container{max-width:850px;margin:auto;padding:14px}
+.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:15px}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px;background:#26354a;color:white}
+.tabs button.active,.action{background:#e9b949;color:#111;font-weight:bold}
+.card{background:#151f30;border:1px solid #29374b;padding:16px;border-radius:12px;margin-bottom:14px}
+h2{font-size:17px;color:#e9b949;margin-top:0}
+label{display:block;color:#aab7c9;font-size:13px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;background:#0c1625;color:white;border:1px solid #39485c;border-radius:8px}
+input[type=checkbox]{width:auto}
+textarea{min-height:75px}
+.action{margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#1c293d;padding:13px;border-radius:9px}
+.stat small{color:#91a0b5}
+.stat strong{display:block;font-size:19px;margin-top:7px}
+.gold{color:#e9b949}
+.green{color:#16c784}
+.red{color:#ea5965}
+.result{background:#1c293d;padding:14px;border-radius:9px;margin-top:12px;line-height:1.7;white-space:pre-wrap}
+.muted{font-size:12px;color:#91a0b5;line-height:1.6}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px;border-bottom:1px solid #39485c;text-align:left}
+footer{text-align:center;color:#91a0b5;padding:25px;font-size:11px}
+</style>
 </head>
 <body>
-  <h1>Iky Trading Companion</h1>
-  <p>Aplikasi pendamping XAUUSD</p>
+
+<header>
+<h1>IKY TRADING COMPANION</h1>
+<p>Personal Trading Assistant | XAUUSD</p>
+</header>
+
+<div class="container">
+
+<div class="tabs">
+<button class="active" onclick="showTab('dashboard',this)">Dashboard</button>
+<button onclick="showTab('analysis',this)">Analisis</button>
+<button onclick="showTab('calculator',this)">Kalkulator</button>
+<button onclick="showTab('journal',this)">Jurnal</button>
+</div>
+
+<section id="dashboard">
+<div class="card">
+<h2>Market Overview</h2>
+<div class="grid">
+<div class="stat"><small>Instrumen</small><strong class="gold">XAUUSD</strong></div>
+<div class="stat"><small>Harga terakhir</small><strong id="dashPrice">-</strong></div>
+<div class="stat"><small>Bias pasar</small><strong id="dashBias">WAIT</strong></div>
+<div class="stat"><small>Keputusan</small><strong id="dashDecision">WAIT</strong></div>
+</div>
+<label>Harga XAUUSD</label>
+<input id="price" type="number" step="0.01" placeholder="Contoh 4200.50">
+<button class="action" onclick="updatePrice()">Simpan harga</button>
+</div>
+
+<div class="card">
+<h2>Trading Checklist</h2>
+<label><input type="checkbox"> Arah H1 sudah jelas</label>
+<label><input type="checkbox"> Support dan resistance ditandai</label>
+<label><input type="checkbox"> Struktur M15 sudah terbentuk</label>
+<label><input type="checkbox"> Konfirmasi M5 sudah muncul</label>
+<label><input type="checkbox"> Stop loss sudah dihitung</label>
+<label><input type="checkbox"> Risk reward minimal 1:2</label>
+<label><input type="checkbox"> Berita berdampak tinggi diperiksa</label>
+</div>
+</section>
+
+<section id="analysis" class="hidden">
+<div class="card">
+<h2>Analisis Teknikal</h2>
+
+<label>Tren H1</label>
+<select id="h1">
+<option value="bullish">Bullish</option>
+<option value="bearish">Bearish</option>
+<option value="sideways">Sideways</option>
+</select>
+
+<label>Struktur M15</label>
+<select id="structure">
+<option value="hhhl">HH + HL (Bullish)</option>
+<option value="lhll">LH + LL (Bearish)</option>
+<option value="range">Sideways</option>
+</select>
+
+<label>Konfirmasi M5</label>
+<select id="m5">
+<option value="bullish">Bullish</option>
+<option value="bearish">Bearish</option>
+<option value="none">Belum ada konfirmasi</option>
+</select>
+
+<label>RSI</label>
+<input id="rsi" type="number" placeholder="Contoh 65">
+
+<label>CCI</label>
+<input id="cci" type="number" placeholder="Contoh -120">
+
+<label>ATR</label>
+<input id="atr" type="number" step="0.01" placeholder="Contoh 9.73">
+
+<label>Support utama</label>
+<input id="support" type="number" step="0.01">
+
+<label>Resistance utama</label>
+<input id="resistance" type="number" step="0.01">
+
+<label>Kondisi fundamental</label>
+<select id="fundamental">
+<option value="neutral">Netral / belum jelas</option>
+<option value="bullish">Mendukung kenaikan emas</option>
+<option value="bearish">Menekan harga emas</option>
+</select>
+
+<button class="action" onclick="analyze()">ANALISIS PASAR</button>
+<div id="analysisResult" class="result">Masukkan data untuk mendapatkan analisis.</div>
+<p class="muted">Analisis ini berbasis input manual, bukan data pasar live. Indikator tidak menjamin arah harga.</p>
+</div>
+</section>
+
+<section id="calculator" class="hidden">
+<div class="card">
+<h2>Kalkulator Risk Management</h2>
+
+<label>Balance akun (USD)</label>
+<input id="balance" type="number" value="14" step="0.01">
+
+<label>Risiko (%)</label>
+<input id="risk" type="number" value="1" step="0.1">
+
+<label>Harga entry</label>
+<input id="entry" type="number" step="0.01">
+
+<label>Stop loss</label>
+<input id="sl" type="number" step="0.01">
+
+<label>Take profit</label>
+<input id="tp" type="number" step="0.01">
+
+<label>Lot</label>
+<input id="lot" type="number" value="0.01" step="0.01">
+
+<button class="action" onclick="calculate()">HITUNG RISIKO</button>
+<div id="calcResult" class="result">Hasil perhitungan akan muncul di sini.</div>
+<p class="muted">Asumsi XAUUSD standar: 1 lot = 100 oz, sehingga perubahan harga $1 pada 0.01 lot bernilai sekitar $1. Belum termasuk spread, komisi, swap dan slippage. Periksa spesifikasi kontrak broker Finex.</p>
+</div>
+</section>
+
+<section id="journal" class="hidden">
+<div class="card">
+<h2>Trading Journal</h2>
+
+<label>Tanggal</label>
+<input type="date" id="tradeDate">
+
+<label>Pair</label>
+<input id="pair" value="XAUUSD">
+
+<label>Posisi</label>
+<select id="position">
+<option>BUY</option>
+<option>SELL</option>
+</select>
+
+<label>Entry</label>
+<input id="journalEntry" type="number" step="0.01">
+
+<label>Exit</label>
+<input id="exit" type="number" step="0.01">
+
+<label>Hasil (USD)</label>
+<input id="profit" type="number" step="0.01">
+
+<label>Catatan trading</label>
+<textarea id="notes" placeholder="Alasan entry, kondisi market, kesalahan, evaluasi..."></textarea>
+
+<button class="action" onclick="saveTrade()">SIMPAN JURNAL</button>
+
+<div style="overflow-x:auto;margin-top:18px">
+<table>
+<thead><tr><th>Tanggal</th><th>Posisi</th><th>Hasil</th><th>Catatan</th></tr></thead>
+<tbody id="journalList"></tbody>
+</table>
+</div>
+<button onclick="clearJournal()" style="margin-top:12px;background:#51242c">Hapus semua jurnal</button>
+</div>
+</section>
+
+</div>
+
+<footer>IKY TRADING COMPANION | Trading dengan disiplin, bukan emosi.</footer>
+
+<script>
+function showTab(id,btn){
+document.querySelectorAll('.container section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+
+function updatePrice(){
+const p=Number(document.getElementById('price').value);
+if(!p || p<=0){alert('Masukkan harga yang valid');return;}
+document.getElementById('dashPrice').textContent=p.toFixed(2);
+}
+
+function analyze(){
+const h1=document.getElementById('h1').value;
+const structure=document.getElementById('structure').value;
+const m5=document.getElementById('m5').value;
+const rsi=Number(document.getElementById('rsi').value);
+const cci=Number(document.getElementById('cci').value);
+const atr=Number(document.getElementById('atr').value);
+const support=Number(document.getElementById('support').value);
+const resistance=Number(document.getElementById('resistance').value);
+const fundamental=document.getElementById('fundamental').value;
+
+let bull=0,bear=0,notes=[];
+
+if(h1==='bullish')bull+=2;
+if(h1==='bearish')bear+=2;
+
+if(structure==='hhhl')bull+=2;
+if(structure==='lhll')bear+=2;
+
+if(m5==='bullish')bull+=1;
+if(m5==='bearish')bear+=1;
+
+if(fundamental==='bullish')bull+=1;
+if(fundamental==='bearish')bear+=1;
+
+if(rsi>70)notes.push('RSI overbought: waspadai koreksi, bukan otomatis SELL.');
+else if(rsi>0 && rsi<30)notes.push('RSI oversold: waspadai rebound, bukan otomatis BUY.');
+
+if(cci>100)notes.push('CCI di atas +100: momentum positif kuat, waspadai kejenuhan.');
+else if(cci<-100)notes.push('CCI di bawah -100: momentum negatif kuat, waspadai kejenuhan.');
+
+if(atr>0)notes.push('ATR '+atr.toFixed(2)+': gunakan untuk mempertimbangkan volatilitas dan jarak SL.');
+
+if(support>0 && resistance>0){
+if(support>=resistance)notes.push('Peringatan: periksa kembali level support dan resistance.');
+else notes.push('Rentang support-resistance: '+(resistance-support).toFixed(2));
+}
+
+let bias='NETRAL';
+if(bull>bear)bias='CENDERUNG BULLISH';
+if(bear>bull)bias='CENDERUNG BEARISH';
+
+let decision='WAIT';
+if(bull>=4 && bull>bear && m5==='bullish')decision='POTENSI BUY';
+if(bear>=4 && bear>bull && m5==='bearish')decision='POTENSI SELL';
+
+document.getElementById('dashBias').textContent=bias;
+document.getElementById('dashDecision').textContent=decision;
+
+document.getElementById('analysisResult').textContent=
+'BIAS: '+bias+
+'\nKEPUTUSAN: '+decision+
+'\nSkor bullish: '+bull+
+'\nSkor bearish: '+bear+
+'\n\nEVALUASI:\n'+
+(notes.length?notes.join('\n'):'Belum ada sinyal indikator tambahan.')+
+'\n\nCatatan: Tunggu candle close, retest dan konfirmasi struktur sebelum entry. Skor ini alat bantu sederhana, bukan prediksi probabilitas.';
+}
+
+function calculate(){
+const balance=Number(document.getElementById('balance').value);
+const risk=Number(document.getElementById('risk').value);
+const entry=Number(document.getElementById('entry').value);
+const sl=Number(document.getElementById('sl').value);
+const tp=Number(document.getElementById('tp').value);
+const lot=Number(document.getElementById('lot').value);
+
+if(balance<=0 || risk<=0 || risk>100 || entry<=0 || sl<=0 || tp<=0 || lot<=0){
+alert('Periksa kembali semua input.');
+return;
+}
+
+const distanceSL=Math.abs(entry-sl);
+const distanceTP=Math.abs(tp-entry);
+const riskMoney=balance*risk/100;
+const estimatedLoss=distanceSL*100*lot;
+const estimatedProfit=distanceTP*100*lot;
+const rr=distanceTP/distanceSL;
+const suggestedLot=riskMoney/(distanceSL*100);
+
+document.getElementById('calcResult').textContent=
+'RISIKO MAKSIMAL: $'+riskMoney.toFixed(2)+
+'\nEstimasi kerugian: $'+estimatedLoss.toFixed(2)+
+'\nEstimasi keuntungan: $'+estimatedProfit.toFixed(2)+
+'\nRisk Reward: 1 : '+rr.toFixed(2)+
+'\nEstimasi lot sesuai risiko: '+suggestedLot.toFixed(3)+
+'\n\n'+(estimatedLoss>riskMoney?'PERINGATAN: Risiko posisi melebihi batas yang ditentukan.':'Risiko posisi berada dalam batas nominal yang ditentukan.')+
+'\n\n'+(rr>=2?'RR memenuhi target 1:2.':'RR belum memenuhi target 1:2.');
+}
+
+function getJournal(){
+try{return JSON.parse(localStorage.getItem('ikyJournal')||'[]')}
+catch(e){return []}
+}
+
+function saveTrade(){
+const trade={
+date:document.getElementById('tradeDate').value,
+pair:document.getElementById('pair').value,
+position:document.getElementById('position').value,
+entry:document.getElementById('journalEntry').value,
+exit:document.getElementById('exit').value,
+profit:document.getElementById('profit').value,
+notes:document.getElementById('notes').value
+};
+
+if(!trade.date || trade.profit===''){
+alert('Isi tanggal dan hasil trading.');
+return;
+}
+
+const data=getJournal();
+data.unshift(trade);
+localStorage.setItem('ikyJournal',JSON.stringify(data));
+renderJournal();
+alert('Jurnal berhasil disimpan.');
+}
+
+function renderJournal(){
+const data=getJournal();
+document.getElementById('journalList').innerHTML=data.map(t=>
+'<tr><td>'+escapeHTML(t.date)+'</td><td>'+escapeHTML(t.position)+'</td><td>$'+escapeHTML(t.profit)+'</td><td>'+escapeHTML(t.notes)+'</td></tr>'
+).join('');
+}
+
+function escapeHTML(value){
+return String(value||'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function clearJournal(){
+if(confirm('Yakin ingin menghapus seluruh jurnal?')){
+localStorage.removeItem('ikyJournal');
+renderJournal();
+}
+}
+
+renderJournal();
+</script>
+
 </body>
 </html>
