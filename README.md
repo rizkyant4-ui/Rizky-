@@ -1,0 +1,2 @@
+# Rizky-
+Aplikasi pendamping xauusd
